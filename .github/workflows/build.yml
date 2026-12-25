@@ -20,11 +20,17 @@ jobs:
         with:
           gradle-version: 8.7
 
+      - name: Unzip project
+        run: |
+          if [ -f fireworkfix.zip ]; then
+            unzip -q fireworkfix.zip -d _proj
+          fi
+
       - name: Build
         run: |
           FILE=$(find . -name settings.gradle -not -path './.git/*' | head -n 1)
           if [ -z "$FILE" ]; then
-            echo "settings.gradle repoda yok, yuklenmemis."
+            echo "settings.gradle bulunamadi, repodaki dosyalar:"
             find . -not -path './.git/*' -type f | head -50
             exit 1
           fi

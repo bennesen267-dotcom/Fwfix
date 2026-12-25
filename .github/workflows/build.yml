@@ -21,11 +21,20 @@ jobs:
           gradle-version: 8.7
 
       - name: Build
-        run: gradle build --no-daemon
+        run: |
+          FILE=$(find . -name settings.gradle -not -path './.git/*' | head -n 1)
+          if [ -z "$FILE" ]; then
+            echo "settings.gradle repoda yok, yuklenmemis."
+            find . -not -path './.git/*' -type f | head -50
+            exit 1
+          fi
+          cd "$(dirname "$FILE")"
+          echo "Project dir: $(pwd)"
+          gradle build --no-daemon
 
       - uses: actions/upload-artifact@v4
         with:
           name: fireworkfix-jar
           path: |
-            build/libs/*.jar
-            !build/libs/*-sources.jar
+            **/build/libs/*.jar
+            !**/build/libs/*-sources.jar
